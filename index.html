@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>资源大厅 - 会员空间平台原型 (pages/resource/list)</title>
+  <style>
+    :root {
+      --brand: #0052d9;
+      --brand-light: #ecf2fe;
+      --supply-bg: #e8f5e9;
+      --supply-fg: #1b7a3d;
+      --demand-bg: #fff3e0;
+      --demand-fg: #c65102;
+      --mine-bg: #f3e8ff;
+      --mine-fg: #6b21a8;
+      --bg-page: #f3f5f8;
+      --bg-card: #ffffff;
+      --text-primary: #181c24;
+      --text-secondary: #5c6575;
+      --text-muted: #8b94a5;
+      --border: #e7ebf0;
+      --danger: #d54941;
+      --warning: #e37318;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --shadow-card: 0 2px 8px rgba(16, 24, 40, 0.05);
+      --shadow-float: 0 6px 18px rgba(0, 82, 217, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: #e5e9f0;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* 手机端小程序画板容器 */
+    .phone-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 原型状态切换工具栏（方便验收与截图） */
+    .proto-toolbar {
+      background: #1e2430;
+      color: #e6ebf2;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid #2d3545;
+      z-index: 40;
+    }
+
+    .proto-toolbar-label {
+      font-weight: 600;
+      color: #9bb8ff;
+      margin-right: 4px;
+    }
+
+    .proto-select,
+    .proto-btn {
+      background: #2b3344;
+      color: #f4f6fa;
+      border: 1px solid #3f4a61;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .proto-btn:hover {
+      background: #364156;
+    }
+
+    /* 微信小程序顶部导航栏 */
+    .wx-navbar {
+      background: var(--bg-card);
+      height: 48px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .wx-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wx-back-btn {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text-primary);
+      padding: 2px 6px;
+      display: none;
+    }
+
+    .wx-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .wx-badge-auth {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .wx-badge-auth.verified {
+      background: #e8f5e9;
+      color: #1b7a3d;
+    }
+
+    .wx-badge-auth.unverified {
+      background: #fff1f0;
+      color: var(--danger);
+      cursor: pointer;
+    }
+
+    /* 顶部 供给 / 需求 切换 */
+    .type-switch-bar {
+      background: var(--bg-card);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .type-tab {
+      border: none;
+      background: transparent;
+      padding: 12px 0;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s;
+    }
+
+    .type-tab.active {
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .type-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--brand);
+    }
+
+    /* 搜索与筛选栏 */
+    .search-filter-wrap {
+      background: var(--bg-card);
+      padding: 10px 12px 6px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border-radius: 999px;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .search-icon {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-right: 6px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-clear {
+      border: none;
+      background: #d0d5dd;
+      color: #fff;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .filter-toggle-btn.active {
+      border-color: var(--brand);
+      color: var(--brand);
+      background: var(--brand-light);
+    }
+
+    /* 搜索历史记录 */
+    .search-history {
+      margin-top: 8px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .search-history.show {
+      display: flex;
+    }
+
+    .history-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .history-chip {
+      font-size: 11px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+
+    .history-clear-btn {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* 7 个分类标签横滑 */
+    .category-scroll {
+      background: var(--bg-card);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 12px 10px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+
+    .category-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .cat-pill.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    /* 筛选面板 */
+    .filter-panel {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .filter-panel.open {
+      display: flex;
+    }
+
+    .filter-group-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .filter-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-opt {
+      border: 1px solid var(--border);
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .filter-opt.active {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    .filter-switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* 下拉刷新提示条 */
+    .pull-refresh-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px 2px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .refresh-trigger {
+      border: none;
+      background: transparent;
+      color: var(--brand);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* 资源列表容器 */
+    .main-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px;
+    }
+
+    .resource-list {
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 资源卡片 */
+    .resource-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .resource-card:active {
+      transform: scale(0.99);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-type {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .badge-type.supply {
+      background: var(--supply-bg);
+      color: var(--supply-fg);
+    }
+
+    .badge-type.demand {
+      background: var(--demand-bg);
+      color: var(--demand-fg);
+    }
+
+    .badge-cat {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+    }
+
+    .badge-mine {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--mine-bg);
+      color: var(--mine-fg);
+    }
+
+    .card-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.4;
+    }
+
+    .card-company-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .company-verified-dot {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 500;
+    }
+
+    .card-summary {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-summary.masked {
+      background: #fff7ed;
+      color: #c2410c;
+      border: 1px dashed #fdba74;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .interest-count {
+      font-size: 12px;
+      color: var(--brand);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    /* 列表底部加载状态 */
+    .list-footer {
+      padding: 14px 12px 20px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .load-more-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--brand);
+      padding: 8px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .no-more-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .no-more-divider::before,
+    .no-more-divider::after {
+      content: "";
+      width: 48px;
+      height: 1px;
+      background: #d5dce6;
+    }
+
+    /* 空态与异常画板 */
+    .state-board {
+      margin: 24px 16px;
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 36px 20px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-board.show {
+      display: flex;
+    }
+
+    .state-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--brand-light);
+      color: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .state-icon.error {
+      background: #fff1f0;
+      color: var(--danger);
+    }
+
+    .state-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .state-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      max-width: 280px;
+    }
+
+    .state-cta {
+      margin-top: 4px;
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* 右下角悬浮发布按钮 */
+    .fab-publish {
+      position: fixed;
+      bottom: 24px;
+      right: max(16px, calc(50% - 224px));
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 35;
+    }
+
+    /* 占位子页面（详情 / 发布表单 / 企业认证） */
+    .subpage {
+      display: none;
+      flex: 1;
+      padding: 14px;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .subpage.active {
+      display: flex;
+    }
+
+    .subpage-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .form-control {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(24, 28, 36, 0.88);
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 100;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- 原型画板状态切换工具栏 -->
+    <div class="proto-toolbar" id="protoToolbar">
+      <span class="proto-toolbar-label">画板控制</span>
+      <select class="proto-select" id="stateSelect" aria-label="状态切换">
+        <option value="normal">正常列表 (normal)</option>
+        <option value="empty_cat">分类无资源空态 (empty_cat)</option>
+        <option value="empty_search">搜索无结果 (empty_search)</option>
+        <option value="no_more">到底提示 (no_more)</option>
+        <option value="network_error">网络异常 (network_error)</option>
+      </select>
+      <select class="proto-select" id="verifiedSelect" aria-label="认证状态">
+        <option value="1">已认证会员 (verified=1)</option>
+        <option value="0">未认证/访客 (verified=0)</option>
+      </select>
+      <button class="proto-btn" id="resetProtoBtn" type="button">重置</button>
+    </div>
+
+    <!-- 微信小程序导航栏 -->
+    <header class="wx-navbar">
+      <div class="wx-nav-left">
+        <button class="wx-back-btn" id="navBackBtn" type="button" aria-label="返回">←</button>
+        <span class="wx-title" id="navTitle">资源大厅</span>
+      </div>
+      <span class="wx-badge-auth verified" id="authBadge">已认证企业</span>
+    </header>
+
+    <!-- 主页面：pages/resource/list -->
+    <main class="main-view" id="listPage">
+      <!-- 顶部 供给 / 需求 切换 -->
+      <div class="type-switch-bar" role="tablist">
+        <button class="type-tab active" data-type="supply" id="tabSupply" role="tab">供给</button>
+        <button class="type-tab" data-type="demand" id="tabDemand" role="tab">需求</button>
+      </div>
+
+      <!-- 搜索框与筛选入口 -->
+      <div class="search-filter-wrap">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              class="search-input"
+              id="searchInput"
+              placeholder="搜索资源标题、企业或标签关键词"
+            />
+            <button class="search-clear" id="searchClearBtn" type="button">×</button>
+          </div>
+          <button class="filter-toggle-btn" id="filterToggleBtn" type="button">
+            <span>筛选</span>
+            <span id="filterCountTag"></span>
+          </button>
+        </div>
+
+        <!-- 搜索历史记录 -->
+        <div class="search-history" id="searchHistoryBar">
+          <span class="history-label">历史搜索：</span>
+          <div id="historyChips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <button class="history-clear-btn" id="clearHistoryBtn" type="button">清空</button>
+        </div>
+      </div>
+
+      <!-- 7 个分类标签横滑 -->
+      <div class="category-scroll" id="categoryScroll" role="tablist" aria-label="资源分类">
+        <button class="cat-pill" data-cat="融资">融资</button>
+        <button class="cat-pill" data-cat="采购">采购</button>
+        <button class="cat-pill" data-cat="技术合作">技术合作</button>
+        <button class="cat-pill" data-cat="人才招聘">人才招聘</button>
+        <button class="cat-pill" data-cat="市场渠道">市场渠道</button>
+        <button class="cat-pill" data-cat="场地与设备">场地与设备</button>
+        <button class="cat-pill" data-cat="政策咨询">政策咨询</button>
+      </div>
+
+      <!-- 筛选面板 -->
+      <section class="filter-panel" id="filterPanel" aria-label="筛选面板">
+        <div>
+          <div class="filter-group-title">所属行业</div>
+          <div class="filter-options" id="industryOptions">
+            <button class="filter-opt active" data-industry="全部">全部</button>
+            <button class="filter-opt" data-industry="智能制造">智能制造</button>
+            <button class="filter-opt" data-industry="数字科技">数字科技</button>
+            <button class="filter-opt" data-industry="新能源">新能源</button>
+            <button class="filter-opt" data-industry="生物医药">生物医药</button>
+            <button class="filter-opt" data-industry="现代服务">现代服务</button>
+          </div>
+        </div>
+        <div>
+          <div class="filter-group-title">发布时间</div>
+          <div class="filter-options" id="timeOptions">
+            <button class="filter-opt active" data-time="all">不限</button>
+            <button class="filter-opt" data-time="24h">24小时内</button>
+            <button class="filter-opt" data-time="7d">近7天</button>
+            <button class="filter-opt" data-time="30d">近30天</button>
+          </div>
+        </div>
+        <div class="filter-switch-row">
+          <span class="filter-group-title" style="margin:0;">仅看认证企业</span>
+          <input type="checkbox" id="onlyVerifiedCheckbox" />
+        </div>
+        <div class="filter-actions">
+          <button class="btn-secondary" id="filterResetBtn" type="button">重置筛选</button>
+          <button class="btn-primary" id="filterApplyBtn" type="button">确认筛选</button>
+        </div>
+      </section>
+
+      <!-- 下拉刷新提示条 -->
+      <div class="pull-refresh-bar" id="pullRefreshBar">
+        <span id="resultCountText">共 0 条资源</span>
+        <button class="refresh-trigger" id="pullRefreshBtn" type="button">↻ 下拉刷新</button>
+      </div>
+
+      <!-- 状态空态 / 异常画板 -->
+      <section class="state-board" id="stateBoard">
+        <div class="state-icon" id="stateIcon">📭</div>
+        <div class="state-title" id="stateTitle">暂无数据</div>
+        <div class="state-desc" id="stateDesc">当前条件下暂无匹配的供需资源</div>
+        <button class="state-cta" id="stateCtaBtn" type="button">发布第一条</button>
+      </section>
+
+      <!-- 资源卡片列表 -->
+      <div class="resource-list" id="resourceList"></div>
+
+      <!-- 底部加载更多 / 到底提示 -->
+      <div class="list-footer" id="listFooter"></div>
+    </main>
+
+    <!-- 占位子页面：资源详情页 -->
+    <section class="subpage" id="detailPage">
+      <div class="subpage-card" id="detailContent"></div>
+    </section>
+
+    <!-- 占位子页面：发布资源表单页 -->
+    <section class="subpage" id="publishPage">
+      <div class="subpage-card">
+        <h3 style="font-size:16px;">发布供需资源（占位表单）</h3>
+        <div class="form-field">
+          <label class="form-label">资源类型</label>
+          <select class="form-control" id="pubType">
+            <option value="supply">供给</option>
+            <option value="demand">需求</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">所属分类</label>
+          <select class="form-control" id="pubCategory">
+            <option value="融资">融资</option>
+            <option value="采购">采购</option>
+            <option value="技术合作">技术合作</option>
+            <option value="人才招聘">人才招聘</option>
+            <option value="市场渠道">市场渠道</option>
+            <option value="场地与设备">场地与设备</option>
+            <option value="政策咨询">政策咨询</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">资源标题</label>
+          <input class="form-control" id="pubTitle" placeholder="请输入简明资源标题" />
+        </div>
+        <div class="form-field">
+          <label class="form-label">详细摘要</label>
+          <textarea class="form-control" id="pubSummary" rows="3" placeholder="描述合作条件、交付周期或核心诉求"></textarea>
+        </div>
+        <button class="btn-primary" id="pubSubmitBtn" type="button" style="padding:11px;">提交发布（原型演示）</button>
+      </div>
+    </section>
+
+    <!-- 占位子页面：企业认证页 -->
+    <section class="subpage" id="authPage">
+      <div class="subpage-card" style="text-align:center;align-items:center;padding:28px 18px;">
+        <div class="state-icon">🔐</div>
+        <h3 style="font-size:17px;">企业身份认证</h3>
+        <p style="font-size:13px;color:var(--text-secondary);line-height:1.6;">
+          未认证访客仅可浏览资源标题。完成会员企业认证后，即可解锁全部资源摘要、发布企业联系方式并参与商机对接。
+        </p>
+        <button class="btn-primary" id="mockVerifyBtn" type="button" style="width:100%;padding:11px;">
+          模拟完成企业认证并解锁
+        </button>
+      </div>
+    </section>
+
+    <!-- 右下角悬浮「发布资源」按钮 -->
+    <button class="fab-publish" id="fabPublishBtn" type="button">
+      <span>＋</span>
+      <span>发布资源</span>
+    </button>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // 7 个核心分类
+    const CATEGORIES = [
+      "融资",
+      "采购",
+      "技术合作",
+      "人才招聘",
+      "市场渠道",
+      "场地与设备",
+      "政策咨询"
+    ];
+
+    // 22 条全虚构样例资源（覆盖供给与需求，全虚构企业名）
+    const MOCK_RESOURCES = [
+      {
+        id: "res-001",
+        type: "supply",
+        category: "场地与设备",
+        title: "华东园区 1200㎡ 洁净恒温中试车间分时段共享出租",
+        company: "云启智造科技有限公司",
+        industry: "智能制造",
+        verifiedCompany: true,
+        summary: "位于园区二期 B 栋三层，配备万级洁净空调系统、380V 工业专线及独立货梯，支持按季度或按月灵活分租，适合精密传感及小批量试产团队入驻。",
+        tags: ["拎包投产", "可分期", "恒温洁净"],
+        publishTimeLabel: "15分钟前",
+        daysAgo: 0,
+        interestCount: 18,
+        isMine: true
+      },
+      {
+        id: "res-002",
+        type: "supply",
+        category: "技术合作",
+        title: "工业视觉表面缺陷检测算法 SDK 联合开发与授权",
+        company: "星澜数字科技有限公司",
+        industry: "数字科技",
+        verifiedCompany: true,
+        summary: "自研轻量化缺陷识别模型，支持金属冲压件、注塑件及 PCB 焊点毫秒级在线检测，可提供边缘盒子部署或源码级联合定制。",
+        tags: ["视觉检测", "边缘计算", "支持试测"],
+        publishTimeLabel: "1小时前",
+        daysAgo: 0,
+        interestCount: 27,
+        isMine: false
+      },
+      {
+        id: "res-003",
+        type: "supply",
+        category: "融资",
+        title: "产业协同引导基金：单笔 300-800 万早期硬科技直投对接",
+        company: "辰星产业投资管理公司",
+        industry: "现代服务",
+        verifiedCompany: true,
+        summary: "重点关注智能装备、工业软件与储能配套方向，优先支持空间内已完成首轮客户验证的会员企业，决策周期 3 周内。",
+        tags: ["早期直投", "产业协同", "快速尽调"],
+        publishTimeLabel: "2小时前",
+        daysAgo: 0,
+        interestCount: 42,
+        isMine: false
+      },
+      {
+        id: "res-004",
+        type: "supply",
+        category: "市场渠道",
+        title: "长三角 30+ 大型商超与连锁餐饮数字化改造渠道开放",
+        company: "禾风商业科技发展公司",
+        industry: "现代服务",
+        verifiedCompany: true,
+        summary: "拥有稳定商超门店及连锁门店运维网络，现征集智能节能控电、无人巡检及冷链温湿度监控等优质硬件方案联合打包交付。",
+        tags: ["联合交付", "渠道共享", "长三角"],
+        publishTimeLabel: "4小时前",
+        daysAgo: 0,
+        interestCount: 19,
+        isMine: false
+      },
+      {
+        id: "res-005",
+        type: "supply",
+        category: "政策咨询",
+        title: "专精特新「小巨人」及高企复审材料公益诊断服务",
+        company: "知行科创咨询有限公司",
+        industry: "现代服务",
+        verifiedCompany: true,
+        summary: "由资深政策顾问提供一对一研发费用归集核查、知识产权布局规划及申报书预审，会员企业首次诊断免服务费。",
+        tags: ["专精特新", "公益诊断", "高企申报"],
+        publishTimeLabel: "昨天",
+        daysAgo: 1,
+        interestCount: 31,
+        isMine: false
+      },
+      {
+        id: "res-006",
+        type: "supply",
+        category: "采购",
+        title: "高纯度铝镁合金压铸件稳定产能供应（月产能 5 万件）",
+        company: "远峰精密材料有限公司",
+        industry: "智能制造",
+        verifiedCompany: true,
+        summary: "具备 800T-1600T 压铸机组及五轴 CNC 后加工产线，支持来图打样 7 天交付，已通过汽车电子级质量体系认证。",
+        tags: ["7天打样", "汽车级", "现货产能"],
+        publishTimeLabel: "2天前",
+        daysAgo: 2,
+        interestCount: 14,
+        isMine: false
+      },
+      {
+        id: "res-007",
+        type: "supply",
+        category: "人才招聘",
+        title: "共享资深嵌入式驱动与实时系统架构师（兼职/项目制）",
+        company: "微光微电子有限公司",
+        industry: "数字科技",
+        verifiedCompany: false,
+        summary: "团队核心成员可提供每周 16 小时远程或驻场嵌入式底层驱动调试、RTOS 裁剪及低功耗优化服务，按项目里程碑结算。",
+        tags: ["嵌入式", "项目制", "驻场支持"],
+        publishTimeLabel: "3天前",
+        daysAgo: 3,
+        interestCount: 9,
+        isMine: false
+      },
+      {
+        id: "res-008",
+        type: "supply",
+        category: "场地与设备",
+        title: "高低温湿热交变试验箱与 EMC 预兼容测试实验室对外预约",
+        company: "蓝盾检测技术有限公司",
+        industry: "新能源",
+        verifiedCompany: true,
+        summary: "提供工控与车载电子产品环境可靠性摸底测试、浪涌静电抗扰度预扫，支持会员企业 8 折按小时预约使用。",
+        tags: ["EMC测试", "会员8折", "摸底实验"],
+        publishTimeLabel: "4天前",
+        daysAgo: 4,
+        interestCount: 22,
+        isMine: false
+      },
+      {
+        id: "res-009",
+        type: "supply",
+        category: "技术合作",
+        title: "医疗级无菌高分子材料表面改性涂层工艺联合研发",
+        company: "安泰生物科技有限公司",
+        industry: "生物医药",
+        verifiedCompany: true,
+        summary: "已完成体外细胞相容性及抗菌稳定性初步验证，寻求有导管、微流控芯片量产需求的企业共同推进临床注册样品试制。",
+        tags: ["生物相容", "表面改性", "联合研发"],
+        publishTimeLabel: "5天前",
+        daysAgo: 5,
+        interestCount: 11,
+        isMine: false
+      },
+      {
+        id: "res-010",
+        type: "supply",
+        category: "市场渠道",
+        title: "东南亚新能源储能集成商海外展销与本地化代理资源",
+        company: "海屿新能源科技有限公司",
+        industry: "新能源",
+        verifiedCompany: true,
+        summary: "在吉隆坡与曼谷设有本地售后及仓储团队，可协助工商业储能、智能电表及光伏逆变器会员产品快速完成当地认证与铺货。",
+        tags: ["出海东南亚", "本地仓储", "工商业储能"],
+        publishTimeLabel: "6天前",
+        daysAgo: 6,
+        interestCount: 25,
+        isMine: false
+      },
+      {
+        id: "res-011",
+        type: "supply",
+        category: "采购",
+        title: "企业级云原生监控与低代码表单引擎标准版联合采购折扣",
+        company: "数脉软件服务有限公司",
+        industry: "数字科技",
+        verifiedCompany: false,
+        summary: "联合园区 12 家会员拼团采购，支持私有化部署与单点登录集成，拼团价较官网直采降低 35%，提供免费迁移脚本。",
+        tags: ["拼团采购", "私有化", "低代码"],
+        publishTimeLabel: "10天前",
+        daysAgo: 10,
+        interestCount: 16,
+        isMine: false
+      },
+      {
+        id: "res-012",
+        type: "supply",
+        category: "融资",
+        title: "科技型中小企业知识产权质押融资绿色通道（年化 3.4% 起）",
+        company: "瑞丰科技金融服务公司",
+        industry: "现代服务",
+        verifiedCompany: true,
+        summary: "面向拥有发明专利或软件著作权的实体企业，单户授信额度最高 1000 万，可叠加园区贴息政策，最快 10 个工作日放款。",
+        tags: ["低息授信", "知产质押", "贴息支持"],
+        publishTimeLabel: "14天前",
+        daysAgo: 14,
+        interestCount: 29,
+        isMine: false
+      },
+      {
+        id: "res-013",
+        type: "demand",
+        category: "采购",
+        title: "急需采购 2000 套工业级 RS485 温湿度传感器及防爆外壳",
+        company: "云启智造科技有限公司",
+        industry: "智能制造",
+        verifiedCompany: true,
+        summary: "用于智慧冷库改造项目，要求工作温区 -40℃~85℃，具备防凝露与 IP67 防护等级，需在 25 天内完成首批 800 套交付。",
+        tags: ["急需采购", "工业传感器", "IP67"],
+        publishTimeLabel: "30分钟前",
+        daysAgo: 0,
+        interestCount: 15,
+        isMine: true
+      },
+      {
+        id: "res-014",
+        type: "demand",
+        category: "技术合作",
+        title: "寻求锂电池PACK产线激光焊接视觉定位系统改造合作伙伴",
+        company: "海屿新能源科技有限公司",
+        industry: "新能源",
+        verifiedCompany: true,
+        summary: "现有 2 条半自动模组线需升级焊缝自动寻位功能，要求重复定位精度 ±0.03mm，希望有成熟案例的团队现场勘测报价。",
+        tags: ["产线改造", "激光焊接", "视觉定位"],
+        publishTimeLabel: "2小时前",
+        daysAgo: 0,
+        interestCount: 21,
+        isMine: false
+      },
+      {
+        id: "res-015",
+        type: "demand",
+        category: "融资",
+        title: "A 轮融资需求：生物合成酶制剂中试基地扩建（拟融 1500 万）",
+        company: "安泰生物科技有限公司",
+        industry: "生物医药",
+        verifiedCompany: true,
+        summary: "已完成核心菌株实验室验证并签订 3 家头部客户意向采购协议，本轮资金主要用于发酵罐扩产及 GMP 车间装修。",
+        tags: ["A轮融资", "生物制造", "已有订单"],
+        publishTimeLabel: "5小时前",
+        daysAgo: 0,
+        interestCount: 33,
+        isMine: false
+      },
+      {
+        id: "res-016",
+        type: "demand",
+        category: "人才招聘",
+        title: "急聘高级结构工程师与热仿真工程师各 2 名（可谈合伙激励）",
+        company: "青禾智能硬件有限公司",
+        industry: "智能制造",
+        verifiedCompany: true,
+        summary: "负责新一代户外储能电源散热结构设计与跌落仿真，要求 5 年以上消费电子或电源结构量产经验，工作地点在本园区。",
+        tags: ["结构设计", "热仿真", "股权激励"],
+        publishTimeLabel: "昨天",
+        daysAgo: 1,
+        interestCount: 12,
+        isMine: false
+      },
+      {
+        id: "res-017",
+        type: "demand",
+        category: "场地与设备",
+        title: "寻租 300㎡ 带独立排风与废水预处理接口的小型研发实验室",
+        company: "新跃新材料有限公司",
+        industry: "新能源",
+        verifiedCompany: false,
+        summary: "用于电解液添加剂小试实验，需具备环评合规基础条件及 24 小时门禁，租期 2 年起，可接受园区内联合合租。",
+        tags: ["研发实验室", "环评合规", "长租"],
+        publishTimeLabel: "3天前",
+        daysAgo: 3,
+        interestCount: 8,
+        isMine: false
+      },
+      {
+        id: "res-018",
+        type: "demand",
+        category: "市场渠道",
+        title: "招募华北及西南地区医疗器械耗材二级代理商与医院准入伙伴",
+        company: "康宁精密医疗有限公司",
+        industry: "生物医药",
+        verifiedCompany: true,
+        summary: "核心产品已获二类医疗器械注册证并进入省级挂网目录，提供完整学术推广支持与阶梯返利政策，诚邀渠道伙伴对接。",
+        tags: ["医疗器械", "渠道招募", "省级挂网"],
+        publishTimeLabel: "4天前",
+        daysAgo: 4,
+        interestCount: 17,
+        isMine: false
+      },
+      {
+        id: "res-019",
+        type: "demand",
+        category: "政策咨询",
+        title: "咨询跨境数据合规出境安全评估与碳足迹认证补贴申报流程",
+        company: "星澜数字科技有限公司",
+        industry: "数字科技",
+        verifiedCompany: true,
+        summary: "公司工业 SaaS 平台拟拓展欧洲制造客户，急需了解本地最新数据出境备案清单及产品碳足迹核算机构推荐。",
+        tags: ["数据合规", "碳足迹", "出海补贴"],
+        publishTimeLabel: "6天前",
+        daysAgo: 6,
+        interestCount: 13,
+        isMine: false
+      },
+      {
+        id: "res-020",
+        type: "demand",
+        category: "采购",
+        title: "征集企业园区班车智能调度与访客预约微信小程序定制供应商",
+        company: "宏图物业管理有限公司",
+        industry: "现代服务",
+        verifiedCompany: true,
+        summary: "需支持车牌识别联动、访客二维码核销及每日班车满载率统计报表，要求源码交付并兼容现有企业微信组织架构。",
+        tags: ["小程序定制", "源码交付", "园区物业"],
+        publishTimeLabel: "9天前",
+        daysAgo: 9,
+        interestCount: 24,
+        isMine: false
+      },
+      {
+        id: "res-021",
+        type: "demand",
+        category: "技术合作",
+        title: "寻找大模型知识库 RAG 私有化检索精度优化联合攻关团队",
+        company: "数脉软件服务有限公司",
+        industry: "数字科技",
+        verifiedCompany: true,
+        summary: "针对制造业图纸表格与非结构化 SOP 文档切片召回率偏低问题，寻求在多模态解析与重排模型有实战经验的团队合作。",
+        tags: ["RAG优化", "私有化部署", "多模态"],
+        publishTimeLabel: "12天前",
+        daysAgo: 12,
+        interestCount: 28,
+        isMine: false
+      },
+      {
+        id: "res-022",
+        type: "demand",
+        category: "场地与设备",
+        title: "临时租用 1 台高速贴片机及回流焊产线（周期 2 周，小批试产）",
+        company: "微光微电子有限公司",
+        industry: "数字科技",
+        verifiedCompany: false,
+        summary: "预计试产 300 块控制板，含 0402 封装阻容及 QFN 芯片贴装，希望在园区周边 5 公里内完成工艺验证与焊接。",
+        tags: ["SMT试产", "短期租线", "小批量"],
+        publishTimeLabel: "18天前",
+        daysAgo: 18,
+        interestCount: 10,
+        isMine: false
+      }
+    ];
+
+    // 应用状态
+    const state = {
+      type: "supply",        // supply | demand
+      verified: 1,           // 1 | 0
+      viewState: "normal",   // normal | empty_cat | empty_search | no_more | network_error
+      category: "",          // "" 表示全部，或 7 个分类之一
+      industry: "全部",
+      timeRange: "all",      // all | 24h | 7d | 30d
+      onlyVerified: false,
+      keyword: "",
+      searchHistory: ["传感器", "融资", "洁净车间"],
+      pageSize: 10,
+      currentPage: 1,
+      isLoadingMore: false,
+      currentSubpage: "list" // list | detail | publish | auth
+    };
+
+    // 从 URL 查询参数初始化状态
+    function initFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const t = params.get("type");
+      if (t === "supply" || t === "demand") state.type = t;
+
+      const v = params.get("verified");
+      if (v === "0" || v === "1") state.verified = Number(v);
+
+      const s = params.get("state");
+      if (["normal", "empty_cat", "empty_search", "no_more", "network_error"].includes(s)) {
+        state.viewState = s;
+      }
+
+      if (state.viewState === "empty_search" && !state.keyword) {
+        state.keyword = "量子超导测试仪";
+      }
+      if (state.viewState === "empty_cat" && !state.category) {
+        state.category = "政策咨询";
+      }
+    }
+
+    function syncUrlQuery() {
+      const params = new URLSearchParams();
+      params.set("type", state.type);
+      params.set("verified", String(state.verified));
+      params.set("state", state.viewState);
+      const newUrl = `${window.location.pathname}?${params.toString()}`;
+      window.history.replaceState(null, "", newUrl);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function getFilteredResources() {
+      if (state.viewState === "empty_cat" || state.viewState === "empty_search" || state.viewState === "network_error") {
+        return [];
+      }
+
+      return MOCK_RESOURCES.filter((item) => {
+        if (item.type !== state.type) return false;
+        if (state.category && item.category !== state.category) return false;
+        if (state.industry !== "全部" && item.industry !== state.industry) return false;
+        if (state.onlyVerified && !item.verifiedCompany) return false;
+        if (state.timeRange === "24h" && item.daysAgo > 1) return false;
+        if (state.timeRange === "7d" && item.daysAgo > 7) return false;
+        if (state.timeRange === "30d" && item.daysAgo > 30) return false;
+        if (state.keyword.trim()) {
+          const kw = state.keyword.trim().toLowerCase();
+          const hit =
+            item.title.toLowerCase().includes(kw) ||
+            item.company.toLowerCase().includes(kw) ||
+            item.tags.some((t) => t.toLowerCase().includes(kw));
+          if (!hit) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      syncUrlQuery();
+
+      // 工具栏同步
+      document.getElementById("stateSelect").value = state.viewState;
+      document.getElementById("verifiedSelect").value = String(state.verified);
+
+      // 导航栏认证角标
+      const authBadge = document.getElementById("authBadge");
+      if (state.verified === 1) {
+        authBadge.textContent = "已认证企业";
+        authBadge.className = "wx-badge-auth verified";
+      } else {
+        authBadge.textContent = "未认证访客 · 去认证";
+        authBadge.className = "wx-badge-auth unverified";
+      }
+
+      // 顶部 供给 / 需求 Tab
+      document.getElementById("tabSupply").classList.toggle("active", state.type === "supply");
+      document.getElementById("tabDemand").classList.toggle("active", state.type === "demand");
+
+      // 7 个分类高亮
+      document.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.cat === state.category);
+      });
+
+      // 搜索框与历史
+      const searchInput = document.getElementById("searchInput");
+      if (searchInput.value !== state.keyword) {
+        searchInput.value = state.keyword;
+      }
+      document.getElementById("searchClearBtn").style.display = state.keyword ? "flex" : "none";
+      renderSearchHistory();
+
+      // 筛选项高亮
+      document.querySelectorAll("#industryOptions .filter-opt").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.industry === state.industry);
+      });
+      document.querySelectorAll("#timeOptions .filter-opt").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.time === state.timeRange);
+      });
+      document.getElementById("onlyVerifiedCheckbox").checked = state.onlyVerified;
+
+      const activeFilters =
+        (state.industry !== "全部" ? 1 : 0) +
+        (state.timeRange !== "all" ? 1 : 0) +
+        (state.onlyVerified ? 1 : 0);
+      const filterBtn = document.getElementById("filterToggleBtn");
+      filterBtn.classList.toggle("active", activeFilters > 0);
+      document.getElementById("filterCountTag").textContent = activeFilters > 0 ? `(${activeFilters})` : "";
+
+      // 页面切换
+      const isList = state.currentSubpage === "list";
+      document.getElementById("listPage").style.display = isList ? "flex" : "none";
+      document.getElementById("fabPublishBtn").style.display = isList ? "flex" : "none";
+      document.getElementById("navBackBtn").style.display = isList ? "none" : "inline-block";
+
+      document.getElementById("detailPage").classList.toggle("active", state.currentSubpage === "detail");
+      document.getElementById("publishPage").classList.toggle("active", state.currentSubpage === "publish");
+      document.getElementById("authPage").classList.toggle("active", state.currentSubpage === "auth");
+
+      const titleMap = {
+        list: "资源大厅",
+        detail: "资源详情",
+        publish: "发布资源",
+        auth: "企业认证"
+      };
+      document.getElementById("navTitle").textContent = titleMap[state.currentSubpage] || "资源大厅";
+
+      if (isList) {
+        renderListArea();
+      }
+    }
+
+    function renderSearchHistory() {
+      const wrap = document.getElementById("historyChips");
+      wrap.innerHTML = "";
+      state.searchHistory.forEach((word) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "history-chip";
+        chip.textContent = word;
+        chip.onclick = () => {
+          state.keyword = word;
+          if (state.viewState === "empty_search") state.viewState = "normal";
+          state.currentPage = 1;
+          renderAll();
+        };
+        wrap.appendChild(chip);
+      });
+    }
+
+    function renderListArea() {
+      const stateBoard = document.getElementById("stateBoard");
+      const stateIcon = document.getElementById("stateIcon");
+      const stateTitle = document.getElementById("stateTitle");
+      const stateDesc = document.getElementById("stateDesc");
+      const stateCtaBtn = document.getElementById("stateCtaBtn");
+      const listEl = document.getElementById("resourceList");
+      const footerEl = document.getElementById("listFooter");
+      const countText = document.getElementById("resultCountText");
+
+      listEl.innerHTML = "";
+      footerEl.innerHTML = "";
+
+      // 状态画板分支
+      if (state.viewState === "network_error") {
+        stateBoard.classList.add("show");
+        stateIcon.className = "state-icon error";
+        stateIcon.textContent = "⚠";
+        stateTitle.textContent = "网络连接异常";
+        stateDesc.textContent = "资源数据加载失败，请检查当前网络状态后重试。";
+        stateCtaBtn.textContent = "重新加载";
+        stateCtaBtn.onclick = () => {
+          state.viewState = "normal";
+          showToast("正在重新加载...");
+          renderAll();
+        };
+        countText.textContent = "加载失败";
+        return;
+      }
+
+      if (state.viewState === "empty_cat") {
+        stateBoard.classList.add("show");
+        stateIcon.className = "state-icon";
+        stateIcon.textContent = "📭";
+        stateTitle.textContent = "当前分类暂无资源";
+        stateDesc.textContent = `「${state.category || "当前分类"}」下暂未发布相关${state.type === "supply" ? "供给" : "需求"}信息，欢迎率先发布。`;
+        stateCtaBtn.textContent = "发布第一条";
+        stateCtaBtn.onclick = () => openSubpage("publish");
+        countText.textContent = "共 0 条资源";
+        return;
+      }
+
+      const filtered = getFilteredResources();
+      if (state.viewState === "empty_search" || filtered.length === 0) {
+        stateBoard.classList.add("show");
+        stateIcon.className = "state-icon";
+        stateIcon.textContent = "🔎";
+        stateTitle.textContent = "未找到匹配资源";
+        stateDesc.textContent = state.keyword
+          ? `未找到与「${state.keyword}」相关的资源，请尝试更换关键词或放宽筛选条件。`
+          : "当前筛选条件下暂无匹配资源。";
+        stateCtaBtn.textContent = "清空搜索与筛选";
+        stateCtaBtn.onclick = () => {
+          state.keyword = "";
+          state.category = "";
+          state.industry = "全部";
+          state.timeRange = "all";
+          state.onlyVerified = false;
+          state.viewState = "normal";
+          renderAll();
+        };
+        countText.textContent = "共 0 条资源";
+        return;
+      }
+
+      stateBoard.classList.remove("show");
+
+      // no_more 状态下展示全部匹配数据并显示到底提示
+      const visibleCount =
+        state.viewState === "no_more"
+          ? filtered.length
+          : Math.min(filtered.length, state.currentPage * state.pageSize);
+
+      const visibleItems = filtered.slice(0, visibleCount);
+      countText.textContent = `共 ${filtered.length} 条${state.type === "supply" ? "供给" : "需求"}资源（已展示 ${visibleItems.length} 条）`;
+
+      visibleItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "resource-card";
+        card.dataset.id = item.id;
+
+        const typeLabel = item.type === "supply" ? "供给" : "需求";
+        const mineBadge = item.isMine ? `<span class="badge-mine">我发布的</span>` : "";
+        const verifiedCompanyBadge = item.verifiedCompany
+          ? `<span class="company-verified-dot">✓ 认证企业</span>`
+          : "";
+
+        const summaryHtml =
+          state.verified === 1
+            ? `<p class="card-summary">${item.summary}</p>`
+            : `<div class="card-summary masked"><span>🔒 认证后可见</span><span style="font-size:11px;">点击前往认证 →</span></div>`;
+
+        const tagsHtml = item.tags.map((t) => `<span class="tag-chip"># ${t}</span>`).join("");
+
+        card.innerHTML = `
+          <div class="card-top-row">
+            <div class="card-badges">
+              <span class="badge-type ${item.type}">${typeLabel}</span>
+              <span class="badge-cat">${item.category}</span>
+              ${mineBadge}
+            </div>
+            <span class="card-time">${item.publishTimeLabel}</span>
+          </div>
+          <h3 class="card-title">${item.title}</h3>
+          <div class="card-company-row">
+            <span>${item.company}</span>
+            <span>·</span>
+            <span>${item.industry}</span>
+            ${verifiedCompanyBadge}
+          </div>
+          ${summaryHtml}
+          <div class="card-bottom-row">
+            <div class="card-tags">${tagsHtml}</div>
+            <span class="interest-count">已有 ${item.interestCount} 家感兴趣</span>
+          </div>
+        `;
+
+        card.onclick = () => {
+          if (state.verified === 0) {
+            openSubpage("auth");
+          } else {
+            openDetail(item);
+          }
+        };
+
+        listEl.appendChild(card);
+      });
+
+      // 底部状态：加载更多中 / 上拉加载更多 / 没有更多了
+      if (state.isLoadingMore) {
+        footerEl.innerHTML = `<span>⏳ 加载更多中...</span>`;
+      } else if (state.viewState === "no_more" || visibleCount >= filtered.length) {
+        footerEl.innerHTML = `<div class="no-more-divider">没有更多了</div>`;
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "load-more-btn";
+        btn.textContent = `上拉加载更多（每页 ${state.pageSize} 条）`;
+        btn.onclick = () => {
+          state.isLoadingMore = true;
+          renderListArea();
+          setTimeout(() => {
+            state.isLoadingMore = false;
+            state.currentPage += 1;
+            renderListArea();
+          }, 350);
+        };
+        footerEl.appendChild(btn);
+      }
+    }
+
+    function openSubpage(name) {
+      state.currentSubpage = name;
+      renderAll();
+    }
+
+    function openDetail(item) {
+      const container = document.getElementById("detailContent");
+      const typeLabel = item.type === "supply" ? "供给" : "需求";
+      container.innerHTML = `
+        <div class="card-badges">
+          <span class="badge-type ${item.type}">${typeLabel}</span>
+          <span class="badge-cat">${item.category}</span>
+          ${item.isMine ? '<span class="badge-mine">我发布的</span>' : ""}
+        </div>
+        <h2 style="font-size:17px;line-height:1.45;">${item.title}</h2>
+        <div style="font-size:12px;color:var(--text-secondary);">
+          发布企业：${item.company}（${item.industry}） · ${item.publishTimeLabel}
+        </div>
+        <div style="background:var(--bg-page);padding:12px;border-radius:8px;font-size:13px;line-height:1.6;color:var(--text-primary);">
+          ${item.summary}
+        </div>
+        <div class="card-tags">${item.tags.map((t) => `<span class="tag-chip"># ${t}</span>`).join("")}</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button class="btn-secondary" id="detailInterestBtn" type="button">
+            ★ 我感兴趣（${item.interestCount}）
+          </button>
+          <button class="btn-primary" id="detailContactBtn" type="button">
+            发起对接（占位）
+          </button>
+        </div>
+      `;
+
+      document.getElementById("detailInterestBtn").onclick = () => {
+        item.interestCount += 1;
+        showToast("已表达感兴趣");
+        openDetail(item);
+      };
+      document.getElementById("detailContactBtn").onclick = () => {
+        showToast("已发送对接意向通知");
+      };
+
+      openSubpage("detail");
+    }
+
+    // 绑定交互事件
+    function bindEvents() {
+      document.getElementById("stateSelect").onchange = (e) => {
+        state.viewState = e.target.value;
+        state.currentSubpage = "list";
+        if (state.viewState === "empty_search" && !state.keyword) {
+          state.keyword = "量子超导测试仪";
+        } else if (state.viewState === "normal" && state.keyword === "量子超导测试仪") {
+          state.keyword = "";
+        }
+        if (state.viewState === "empty_cat" && !state.category) {
+          state.category = "政策咨询";
+        }
+        renderAll();
+      };
+
+      document.getElementById("verifiedSelect").onchange = (e) => {
+        state.verified = Number(e.target.value);
+        state.currentSubpage = "list";
+        renderAll();
+      };
+
+      document.getElementById("resetProtoBtn").onclick = () => {
+        state.type = "supply";
+        state.verified = 1;
+        state.viewState = "normal";
+        state.category = "";
+        state.industry = "全部";
+        state.timeRange = "all";
+        state.onlyVerified = false;
+        state.keyword = "";
+        state.currentPage = 1;
+        state.currentSubpage = "list";
+        renderAll();
+      };
+
+      document.getElementById("authBadge").onclick = () => {
+        if (state.verified === 0) openSubpage("auth");
+      };
+
+      document.getElementById("navBackBtn").onclick = () => {
+        openSubpage("list");
+      };
+
+      document.getElementById("tabSupply").onclick = () => {
+        state.type = "supply";
+        state.currentPage = 1;
+        renderAll();
+      };
+
+      document.getElementById("tabDemand").onclick = () => {
+        state.type = "demand";
+        state.currentPage = 1;
+        renderAll();
+      };
+
+      document.querySelectorAll(".cat-pill").forEach((btn) => {
+        btn.onclick = () => {
+          const cat = btn.dataset.cat;
+          state.category = state.category === cat ? "" : cat;
+          if (state.viewState === "empty_cat") state.viewState = "normal";
+          state.currentPage = 1;
+          renderAll();
+        };
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const historyBar = document.getElementById("searchHistoryBar");
+
+      searchInput.onfocus = () => {
+        if (state.searchHistory.length > 0) historyBar.classList.add("show");
+      };
+
+      searchInput.oninput = (e) => {
+        state.keyword = e.target.value;
+        if (state.viewState === "empty_search" && !state.keyword) state.viewState = "normal";
+        state.currentPage = 1;
+        renderAll();
+      };
+
+      searchInput.onkeydown = (e) => {
+        if (e.key === "Enter" && state.keyword.trim()) {
+          const kw = state.keyword.trim();
+          if (!state.searchHistory.includes(kw)) {
+            state.searchHistory.unshift(kw);
+            state.searchHistory = state.searchHistory.slice(0, 6);
+          }
+          historyBar.classList.remove("show");
+          renderAll();
+        }
+      };
+
+      document.getElementById("searchClearBtn").onclick = () => {
+        state.keyword = "";
+        if (state.viewState === "empty_search") state.viewState = "normal";
+        renderAll();
+      };
+
+      document.getElementById("clearHistoryBtn").onclick = () => {
+        state.searchHistory = [];
+        historyBar.classList.remove("show");
+        renderSearchHistory();
+      };
+
+      document.getElementById("filterToggleBtn").onclick = () => {
+        document.getElementById("filterPanel").classList.toggle("open");
+      };
+
+      document.querySelectorAll("#industryOptions .filter-opt").forEach((btn) => {
+        btn.onclick = () => {
+          state.industry = btn.dataset.industry;
+          renderAll();
+        };
+      });
+
+      document.querySelectorAll("#timeOptions .filter-opt").forEach((btn) => {
+        btn.onclick = () => {
+          state.timeRange = btn.dataset.time;
+          renderAll();
+        };
+      });
+
+      document.getElementById("onlyVerifiedCheckbox").onchange = (e) => {
+        state.onlyVerified = e.target.checked;
+      };
+
+      document.getElementById("filterResetBtn").onclick = () => {
+        state.industry = "全部";
+        state.timeRange = "all";
+        state.onlyVerified = false;
+        renderAll();
+      };
+
+      document.getElementById("filterApplyBtn").onclick = () => {
+        document.getElementById("filterPanel").classList.remove("open");
+        state.currentPage = 1;
+        renderAll();
+      };
+
+      document.getElementById("pullRefreshBtn").onclick = () => {
+        state.currentPage = 1;
+        if (state.viewState === "network_error") state.viewState = "normal";
+        showToast("已刷新最新资源列表");
+        renderAll();
+      };
+
+      document.getElementById("fabPublishBtn").onclick = () => {
+        openSubpage("publish");
+      };
+
+      document.getElementById("pubSubmitBtn").onclick = () => {
+        const title = document.getElementById("pubTitle").value.trim();
+        const summary = document.getElementById("pubSummary").value.trim();
+        if (!title) {
+          showToast("请先输入资源标题");
+          return;
+        }
+        MOCK_RESOURCES.unshift({
+          id: "res-new-" + Date.now(),
+          type: document.getElementById("pubType").value,
+          category: document.getElementById("pubCategory").value,
+          title,
+          company: "云启智造科技有限公司",
+          industry: "智能制造",
+          verifiedCompany: true,
+          summary: summary || "新发布的会员供需资源，欢迎有意向的会员企业联系对接。",
+          tags: ["新发布", "会员直连"],
+          publishTimeLabel: "刚刚",
+          daysAgo: 0,
+          interestCount: 1,
+          isMine: true
+        });
+        document.getElementById("pubTitle").value = "";
+        document.getElementById("pubSummary").value = "";
+        state.type = document.getElementById("pubType").value;
+        state.viewState = "normal";
+        showToast("发布成功（已加入列表顶部）");
+        openSubpage("list");
+      };
+
+      document.getElementById("mockVerifyBtn").onclick = () => {
+        state.verified = 1;
+        showToast("企业认证成功，已解锁全部摘要");
+        openSubpage("list");
+      };
+    }
+
+    initFromQuery();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
