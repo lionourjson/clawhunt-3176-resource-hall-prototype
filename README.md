@@ -6,14 +6,22 @@
 
 - `index.html`：单页可点击原型（内联样式与脚本，支持 URL 参数与顶部画板控制栏切换状态）
 - `docs/interaction_spec.md`：资源大厅完整交互规范与状态画板说明
-- `screenshots/`：6 个关键状态画板的移动端视口（480×940）无头浏览器渲染截图
+- `screenshots/`：6 个关键状态画板的移动端视口（480×940）无头浏览器渲染截图及未认证跳转录屏
   - `supply_list.png`：已认证会员供给列表正常态
   - `unverified_mask.png`：未认证访客态（摘要脱敏为「认证后可见」）
+  - `unverified_auth_redirect.gif` / `unverified_auth_redirect.mp4`：未认证状态下摘要显示「认证后可见」、点击资源卡跳转至「企业认证」页的完整交互录屏（约 12.6 秒，480×940）
   - `empty_category.png`：分类无资源空态（引导「发布第一条」）
   - `empty_search.png`：搜索无结果空态
   - `no_more.png`：到底提示（「没有更多了」）
   - `network_error.png`：网络异常重试态
 - `tests/test_resource_hall.py`：对应 3 条验收标准的自动化测试
+
+## AC2 交互录屏预览（未认证脱敏与跳转认证页）
+
+![未认证状态点击资源卡跳转认证页录屏](screenshots/unverified_auth_redirect.gif)
+
+- 动态 GIF：[screenshots/unverified_auth_redirect.gif](screenshots/unverified_auth_redirect.gif)
+- MP4 视频：[screenshots/unverified_auth_redirect.mp4](screenshots/unverified_auth_redirect.mp4)
 
 ## 本地运行与预览
 
